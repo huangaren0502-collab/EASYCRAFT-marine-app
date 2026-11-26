@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071b2b">
+  <meta name="description" content="Batemans Bay marine weather and fishing forecast">
+  <title>Easycraft Marine Weather</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">🌊</span><div><strong>Easycraft Marine</strong><small>WEATHER · BATEMANS BAY</small></div></div>
+    <button id="refreshBtn" class="icon-btn" aria-label="刷新数据" title="刷新">↻</button>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">MARINE FORECAST</p><h1>海况仪表盘</h1><p class="muted">在线预报 · 自动更新 · 仅供出海决策参考</p></div>
+      <div id="updated" class="updated">等待加载数据…</div>
+    </section>
+    <nav id="spotTabs" class="spot-tabs" aria-label="监测位置">
+      <button class="spot active" data-spot="bay">Batemans Bay</button>
+      <button class="spot" data-spot="tollgate">Tollgate Island</button>
+      <button class="spot" data-spot="fad">Batemans Bay FAD</button>
+    </nav>
+    <section class="hero-card">
+      <div class="hero-head"><div><span class="eyebrow">SELECTED LOCATION</span><h2 id="spotName">Batemans Bay</h2><p id="coords" class="muted">-35.7600, 150.2500</p></div><span id="connection" class="status">连接中</span></div>
+      <div class="risk-row"><div><span class="eyebrow">初步海况提示</span><div id="risk" class="risk">正在获取</div><p id="riskNote" class="muted">请等待预报数据</p></div><div class="wave-icon">〰</div></div>
+      <div class="metrics">
+        <div class="metric"><span>有效波高</span><strong id="wave">—</strong><small>Wave height</small></div>
+        <div class="metric"><span>涌浪</span><strong id="swell">—</strong><small>Swell height</small></div>
+        <div class="metric"><span>涌浪周期</span><strong id="period">—</strong><small>Swell period</small></div>
+        <div class="metric"><span>风速</span><strong id="wind">—</strong><small>Wind speed</small></div>
+        <div class="metric"><span>阵风</span><strong id="gust">—</strong><small>Wind gust</small></div>
+        <div class="metric"><span>风向</span><strong id="direction">—</strong><small>Wind direction</small></div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-title"><div><p class="eyebrow">NEXT 24 HOURS</p><h2>逐小时预报</h2></div><span class="muted">当地时间</span></div>
+      <div id="hourly" class="hourly"><p class="muted">正在加载…</p></div>
+    </section>
+    <section class="section">
+      <div class="section-title"><div><p class="eyebrow">7 DAY OUTLOOK</p><h2>未来 7 天</h2></div></div>
+      <div id="daily" class="daily"><p class="muted">正在加载…</p></div>
+    </section>
+    <section class="section safety">
+      <h2>出海前安全检查</h2>
+      <ul>
+        <li>查看澳大利亚气象局（BOM）最新海岸预报及海上警告。</li>
+        <li>特别留意 Clyde River Bar 状况、潮汐、流向及返航时海况。</li>
+        <li>预报网格无法准确反映河口、岛礁及局部阵风；近岸数据可能存在误差。</li>
+        <li>本页面评级是保守的辅助提示，不是适航认证或法定安全界限。</li>
+      </ul>
+      <div class="links"><a href="https://www.bom.gov.au/nsw/forecasts/batemans-coast.shtml" target="_blank" rel="noopener">BOM Batemans Coast Forecast ↗</a><a href="https://www.bom.gov.au/marine/warnings/" target="_blank" rel="noopener">BOM Marine Warnings ↗</a></div>
+    </section>
+    <footer><p>数据：Open-Meteo Marine API / Open-Meteo Forecast API</p><p>预报模型约为数公里网格，非航海导航数据。出海前请独立核实官方警告。</p><p><button id="installBtn" class="install-btn" hidden>安装到手机</button></p></footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
