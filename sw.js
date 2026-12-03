@@ -1,8 +1,8 @@
-/* Easycraft Marine Weather v2.1 service worker
+/* Easycraft Marine Weather v2.2 service worker
    New cache name forces clients to refresh the updated app shell.
 */
 "use strict";
-const CACHE = "easycraft-shell-v5";
+const CACHE = "easycraft-shell-v6";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

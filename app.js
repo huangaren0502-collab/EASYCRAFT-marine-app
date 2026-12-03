@@ -1,4 +1,4 @@
-/* Easycraft Marine Weather v2.1
+/* Easycraft Marine Weather v2.2
    Forecast focus: the next three Sydney-local calendar days (today excluded).
    Open-Meteo Marine API + Forecast API. Advisory thresholds are illustrative,
    not official boating safety limits.
@@ -12,7 +12,7 @@ const SPOTS = {
 };
 
 const TIME_ZONE = "Australia/Sydney";
-const FORECAST_DAYS = 3;
+const FORECAST_DAYS = 3; // Tomorrow + the following two Sydney-local dates
 let selected = "bay";
 let marineData = null;
 let windData = null;
@@ -96,8 +96,8 @@ async function loadData() {
   setText("spotName", spot.name);
   setText("coords", spot.coords);
   setText("connection", "正在获取未来三天预报…");
-  setText("risk", "正在获取");
-  setText("riskNote", "今天不显示；正在读取明天起连续三天的海况");
+  setText("risk", "查看每日建议");
+  setText("riskNote", "未来三天分别评估、互不平均；请查看你计划出海日期对应的独立建议。");
   ["wave", "swell", "period", "wind", "gust", "direction"].forEach((id) => setText(id, "…"));
 
   const common = {
@@ -203,8 +203,16 @@ function render() {
     return day;
   });
 
-  // Dashboard headline values represent tomorrow, not today's current conditions.
+  // Dashboard tiles show tomorrow's daily maxima only, never a three-day summary.
   const first = days[0];
+  const setMetricLabel = (id, label) => {
+    const valueEl = $(id);
+    const labelEl = valueEl?.closest(".metric")?.querySelector(".label");
+    if (labelEl) labelEl.textContent = label;
+  };
+  setMetricLabel("wind", "明天最高风速 Wind");
+  setMetricLabel("wave", "明天最高浪高 Wave");
+  setMetricLabel("swell", "明天最高涌浪 Swell");
   setText("wave", fmt(first.wave) + " m");
   setText("swell", fmt(first.swell) + " m");
   setText("period", fmt(first.period, 0) + " s");
@@ -212,27 +220,26 @@ function render() {
   setText("gust", fmt(first.gust, 0) + " kt");
   setText("direction", direction(first.direction));
 
-  // Overall advice is the worst assessment across all three forecast days.
-  const overall = days.reduce((worst, day) =>
-    day.assessment.level > worst.assessment.level ? day : worst, days[0]);
+  // Deliberately no combined three-day verdict: each date is assessed independently.
   const risk = $("risk");
   if (risk) {
-    risk.textContent = overall.assessment.label;
-    risk.className = "risk " + overall.assessment.css;
+    risk.textContent = "查看每日建议";
+    risk.className = "risk";
   }
-  setText("riskNote", `未来三天总体评估按最差的一天计算：${formatDay(overall.dayKey)}。${overall.assessment.note}`);
+  setText("riskNote", "未来三天分别评估、互不平均。请根据计划出海的具体日期，查看下方当天的建议和说明。");
 
   const dailyEl = $("daily");
   if (dailyEl) {
     dailyEl.innerHTML = days.map((day) => `
       <div class="daily-row">
         <strong>${formatDay(day.dayKey)}</strong>
-        <span>${day.assessment.label}</span>
-        <span>浪 ${fmt(day.wave)}m</span>
-        <span>涌浪 ${fmt(day.swell)}m</span>
-        <span>周期 ${fmt(day.period, 0)}s</span>
-        <span>风 ${fmt(day.wind, 0)}kt</span>
-        <span>阵风 ${fmt(day.gust, 0)}kt</span>
+        <span class="daily-recommendation ${day.assessment.css}">${day.assessment.label}</span>
+        <span class="daily-note">${day.assessment.note}</span>
+        <span>最高浪高 ${fmt(day.wave)}m</span>
+        <span>最高涌浪 ${fmt(day.swell)}m</span>
+        <span>涌浪周期 ${fmt(day.period, 0)}s</span>
+        <span>最高风速 ${fmt(day.wind, 0)}kt</span>
+        <span>最大阵风 ${fmt(day.gust, 0)}kt</span>
       </div>
     `).join("");
   }
